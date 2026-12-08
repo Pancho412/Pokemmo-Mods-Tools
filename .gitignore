@@ -1,0 +1,30 @@
+# Configuración local de Claude Code (servidor de vista previa, permisos)
+.claude/
+
+# Archivos que generan las herramientas al usarlas
+*.mod
+*-editado.gif
+*-proyecto.json
+
+# Sistema operativo
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+._*
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Varios
+node_modules/
+*.log
+.env
+.env.*
+tmp/
+temp/

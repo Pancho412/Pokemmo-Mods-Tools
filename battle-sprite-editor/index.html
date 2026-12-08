@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Battle Sprite Editor</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <nav class="toolnav">
+      <a class="current" href="index.html">Battle Sprite Editor</a>
+      <a href="../encounter-counter-generator/index.html">Encounter Counter Generator</a>
+    </nav>
+    <span class="sep"></span>
+    <button id="btnGif" class="primary">Cargar GIF</button>
+    <button id="btnOverlay" title="Imagen que va delante del GIF">Cargar overlay (delante)</button>
+    <button id="btnUnder" title="Imagen que va detrás del GIF">Cargar fondo (detrás)</button>
+    <span class="sep"></span>
+    <button id="btnSaveProj" disabled>Guardar proyecto</button>
+    <button id="btnLoadProj" disabled>Cargar proyecto</button>
+    <span class="grow"></span>
+    <label>Zoom</label>
+    <select id="zoomSel" style="width:auto">
+      <option value="fit">Ajustar</option>
+      <option value="1">100%</option><option value="2">200%</option>
+      <option value="3">300%</option><option value="4">400%</option><option value="6">600%</option>
+    </select>
+    <button id="btnExport" class="primary" disabled>Exportar GIF</button>
+    <input type="file" id="fileGif" accept="image/gif" hidden>
+    <input type="file" id="fileOverlay" accept="image/*" hidden>
+    <input type="file" id="fileProj" accept=".json,application/json" hidden>
+  </header>
+
+  <main>
+    <div id="stageWrap">
+      <canvas id="stage" width="0" height="0"></canvas>
+      <div id="drop"><b>Arrastra aquí un GIF</b><span>y luego imágenes (PNG, JPG, GIF…) para ponerlas delante o detrás</span></div>
+    </div>
+
+    <aside>
+      <section>
+        <h2>Capas</h2>
+        <div id="layers"></div>
+        <p class="hint" style="margin:6px 0 0">Haz clic en una capa para editarla (<kbd>L</kbd> alterna). Los controles azules son de la capa de delante y los verdes de la de detrás.</p>
+      </section>
+
+      <section>
+        <h2>Transformación del frame <span id="curFrameTxt"></span> <span id="activeLayerTxt" class="lbadge over"></span></h2>
+        <div class="grid2">
+          <div class="field"><label>X (px)</label><input type="number" id="inX" step="1"></div>
+          <div class="field"><label>Y (px)</label><input type="number" id="inY" step="1"></div>
+          <div class="field"><label>Escala (%)</label><input type="number" id="inScale" step="1" min="1"></div>
+          <div class="field"><label>Rotación (°)</label><input type="number" id="inRot" step="1"></div>
+        </div>
+        <div class="field" style="margin-top:8px"><label>Rotación</label><input type="range" id="rgRot" min="-180" max="180" step="1"></div>
+        <div class="field"><label>Escala</label><input type="range" id="rgScale" min="1" max="400" step="1"></div>
+        <div class="field"><label>Opacidad (<span id="opTxt">100</span>%)</label><input type="range" id="rgOp" min="0" max="100" step="1"></div>
+        <div class="row" style="margin-top:6px;gap:14px">
+          <label class="check"><input type="checkbox" id="cbVisible"> Visible</label>
+          <label class="check"><input type="checkbox" id="cbFlip"> Voltear H</label>
+          <label class="check"><input type="checkbox" id="cbKey"> Keyframe</label>
+        </div>
+      </section>
+
+      <section>
+        <h2>Acciones</h2>
+        <div class="row btns">
+          <button id="btnCopy" title="Ctrl+C">Copiar</button>
+          <button id="btnPaste" title="Ctrl+V">Pegar</button>
+          <button id="btnReset">Reset</button>
+          <button id="btn11" title="Escala 100% (píxeles 1:1)">1:1</button>
+        </div>
+        <div class="row btns" style="margin-top:6px">
+          <button id="btnAll">Aplicar a todos</button>
+          <button id="btnNext">Aplicar a siguientes</button>
+        </div>
+        <div class="row btns" style="margin-top:6px">
+          <button id="btnUndo" title="Ctrl+Z">Deshacer</button>
+          <button id="btnRedo" title="Ctrl+Y">Rehacer</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Ajuste relativo (varios frames)</h2>
+        <p class="hint" style="margin:0 0 6px">Suma estos valores a la posición actual de cada frame, conservando la animación.</p>
+        <div class="grid2">
+          <div class="field"><label>Mover X (px)</label><input type="number" id="relX" value="0" step="1"></div>
+          <div class="field"><label>Mover Y (px)</label><input type="number" id="relY" value="0" step="1"></div>
+          <div class="field"><label>Rotar (°)</label><input type="number" id="relRot" value="0" step="1"></div>
+          <div class="field"><label>Escala (%)</label><input type="number" id="relScale" value="100" step="1" min="1"></div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <label>Aplicar a</label>
+          <select id="relScope" style="flex:1">
+            <option value="all">Todos los frames</option>
+            <option value="from">Desde el frame actual</option>
+            <option value="until">Hasta el frame actual</option>
+          </select>
+        </div>
+        <div class="row btns" style="margin-top:6px">
+          <button id="btnRelApply" class="primary">Aplicar ajuste</button>
+          <button id="btnRelFlip" title="Voltea horizontalmente el overlay en los frames elegidos">Voltear H</button>
+        </div>
+        <label class="check" style="margin-top:6px"><input type="checkbox" id="relMirrorRot" checked> Al voltear, reflejar también la rotación</label>
+      </section>
+
+      <section>
+        <h2>Interpolación</h2>
+        <label class="check"><input type="checkbox" id="cbAuto" checked> Auto-interpolar entre keyframes</label>
+        <div class="row" style="margin-top:6px">
+          <label>Curva</label>
+          <select id="easeSel" style="flex:1">
+            <option value="linear">Lineal</option>
+            <option value="ease">Suave (ease in-out)</option>
+            <option value="hold">Escalonada (sin interpolar)</option>
+          </select>
+        </div>
+        <div class="row btns" style="margin-top:6px">
+          <button id="btnInterp">Interpolar ahora</button>
+          <button id="btnClearKeys">Quitar keyframes</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Cada frame que editas se marca como keyframe (◆). Los frames sin keyframe se calculan entre los keyframes vecinos.</p>
+      </section>
+
+      <section>
+        <h2>Vista</h2>
+        <label class="check"><input type="checkbox" id="cbOnion" checked> Papel cebolla (frames vecinos)</label>
+        <label class="check"><input type="checkbox" id="cbHandles" checked> Mostrar controles</label>
+        <label class="check"><input type="checkbox" id="cbSmooth"> Suavizar overlay al escalar/rotar</label>
+      </section>
+
+      <section>
+        <h2>Frame</h2>
+        <div class="field"><label>Duración (ms)</label><input type="number" id="inDelay" min="10" step="10"></div>
+      </section>
+
+      <section>
+        <h2>Exportación</h2>
+        <label class="check"><input type="checkbox" id="cbTransp"> Mantener transparencia</label>
+        <div class="field" style="margin-top:6px"><label>Fondo (si no se mantiene transparencia)</label><input type="color" id="inBg" value="#ffffff" style="width:100%;height:28px;background:none;border:1px solid var(--border);border-radius:5px"></div>
+        <p class="hint" style="margin:6px 0 0">Los colores se exportan exactos (sin cuantizar) mientras cada frame tenga ≤256 colores.</p>
+      </section>
+
+      <section class="hint">
+        <h2>Atajos</h2>
+        Arrastra el overlay para moverlo, la esquina para escalar y el círculo para rotar (<kbd>Shift</kbd> = pasos de 15°).<br>
+        <kbd>←↑→↓</kbd> mover 1px (<kbd>Shift</kbd> 10px) ·
+        <kbd>Q</kbd>/<kbd>E</kbd> rotar ·
+        <kbd>+</kbd>/<kbd>-</kbd> escalar ·
+        <kbd>A</kbd>/<kbd>D</kbd> o <kbd>,</kbd>/<kbd>.</kbd> frame anterior/siguiente ·
+        <kbd>Espacio</kbd> reproducir ·
+        <kbd>L</kbd> cambiar capa (delante/detrás) ·
+        <kbd>K</kbd> keyframe · <kbd>H</kbd> ocultar ·
+        Rueda = escalar, <kbd>Shift</kbd>+rueda = rotar, <kbd>Ctrl</kbd>+rueda = zoom.
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="transport">
+      <button id="btnPrev" title="Frame anterior">⏮</button>
+      <button id="btnPlay" title="Reproducir / pausa">▶</button>
+      <button id="btnNextF" title="Frame siguiente">⏭</button>
+      <input type="range" id="frameSlider" min="0" max="0" value="0">
+      <span id="frameLabel">—</span>
+    </div>
+    <div id="timeline"></div>
+  </footer>
+</div>
+
+<div id="progress"><div class="box"><div id="progressTxt">Exportando…</div><div class="bar"><div id="progressBar"></div></div></div></div>
+<script src="js/gif-decoder.js"></script>
+<script src="js/gif-encoder.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

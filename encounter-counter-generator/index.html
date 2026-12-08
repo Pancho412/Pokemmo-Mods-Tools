@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encounter Counter Generator</title>
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="css/generator.css">
+</head>
+<body>
+<header>
+  <nav class="toolnav">
+    <a href="../battle-sprite-editor/index.html">Battle Sprite Editor</a>
+    <a class="current" href="index.html">Encounter Counter Generator</a>
+  </nav>
+</header>
+
+<main class="gen">
+  <!-- Imagen del contador -->
+  <section class="card">
+    <h2>1 · Imagen del contador</h2>
+    <div id="dropMain" class="drop" tabindex="0" role="button" aria-label="Elegir imagen del contador">
+      <div class="drop-empty">
+        <b>Arrastra una imagen aquí</b>
+        <span>o haz clic para elegirla (PNG, JPG, WEBP…)</span>
+        <span>Se exporta a 210×196 px</span>
+      </div>
+      <canvas id="previewMain" width="210" height="195" hidden></canvas>
+    </div>
+    <p id="mainHint" class="hint">La vista previa muestra exactamente lo que se verá en el contador.</p>
+
+    <fieldset id="adjust" class="adjust" disabled>
+      <legend>Ajustar imagen</legend>
+      <div class="seg" role="group" aria-label="Ajuste rápido">
+        <button data-fit="cover" title="Llena todo el contador sin deformar (recorta lo que sobra)">Cubrir</button>
+        <button data-fit="contain" title="Se ve la imagen completa sin deformar (puede dejar bordes transparentes)">Contener</button>
+        <button data-fit="stretch" title="Deforma la imagen para que ocupe exactamente el contador">Estirar</button>
+        <button data-fit="original" title="Tamaño real, 1 píxel = 1 píxel">100%</button>
+      </div>
+      <div class="slider">
+        <label for="rgZoom">Zoom</label>
+        <input type="range" id="rgZoom" min="10" max="500" step="1">
+        <input type="number" id="inZoom" min="1" step="1"><span>%</span>
+      </div>
+      <div class="slider">
+        <label for="rgSX">Ancho</label>
+        <input type="range" id="rgSX" min="25" max="400" step="1">
+        <input type="number" id="inSX" min="1" step="1"><span>%</span>
+      </div>
+      <div class="slider">
+        <label for="rgSY">Alto</label>
+        <input type="range" id="rgSY" min="25" max="400" step="1">
+        <input type="number" id="inSY" min="1" step="1"><span>%</span>
+      </div>
+      <div class="pos">
+        <label>Posición</label>
+        <span>X</span><input type="number" id="inPX" step="1">
+        <span>Y</span><input type="number" id="inPY" step="1">
+        <button id="btnCenter" title="Centrar la imagen">Centrar</button>
+      </div>
+      <p class="hint">Arrastra la vista previa para mover la imagen · rueda del ratón = zoom · <kbd>Shift</kbd>+rueda = ancho · <kbd>Alt</kbd>+rueda = alto · doble clic = cambiar imagen.</p>
+    </fieldset>
+    <input type="file" id="fileMain" accept="image/*" hidden>
+  </section>
+
+  <!-- Opciones -->
+  <section class="card">
+    <h2>2 · Opciones</h2>
+    <div class="field">
+      <label for="inName">Nombre del mod</label>
+      <input type="text" id="inName" placeholder="Se toma del nombre de la imagen" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Icono (cualquier imagen cuadrada)</label>
+      <div class="icon-row">
+        <canvas id="previewIcon" width="96" height="96"></canvas>
+        <div class="icon-actions">
+          <button id="btnIcon">Elegir icono…</button>
+          <button id="btnIconAuto" hidden>Usar automático</button>
+          <span id="iconHint" class="hint">Automático: recorte cuadrado de la imagen del contador.</span>
+        </div>
+      </div>
+      <input type="file" id="fileIcon" accept="image/*" hidden>
+    </div>
+  </section>
+
+  <!-- Resultado -->
+  <section class="card">
+    <h2>3 · Resultado</h2>
+    <dl class="summary">
+      <dt>Nombre del mod</dt><dd id="outName">—</dd>
+    </dl>
+    <button id="btnGenerate" class="primary big" disabled>Descargar .mod</button>
+    <p class="hint">Este mod debe ir en la carpeta mods del juego y luego activarse desde el administrador de mods.</p>
+  </section>
+</main>
+
+<script src="js/mod-template.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/counter-image.js"></script>
+<script src="js/generator.js"></script>
+</body>
+</html>
